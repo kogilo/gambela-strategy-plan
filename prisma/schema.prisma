@@ -1,0 +1,71 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  MEMBER
+  ADMIN
+}
+
+enum MemberStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id             String       @id @default(cuid())
+  clerkUserId    String       @unique
+  email          String       @unique
+  firstName      String?
+  lastName       String?
+  role           UserRole     @default(MEMBER)
+  memberStatus   MemberStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  application    MembershipApplication?
+}
+
+model MembershipApplication {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  fullName       String
+  phone          String?
+  location       String?
+  background     String?
+  reasonToJoin   String
+  agreedToCode   Boolean  @default(false)
+
+  submittedAt    DateTime @default(now())
+  reviewedAt     DateTime?
+  reviewedBy     String?
+  reviewComment  String?
+}
+
+model StrategySection {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  summary     String?
+  content     String   @db.Text
+  isPublic    Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Announcement {
+  id            String   @id @default(cuid())
+  title         String
+  body          String   @db.Text
+  isMembersOnly Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
